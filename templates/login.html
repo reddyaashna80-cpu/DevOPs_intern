@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="card">
+
+    <h2 style="text-align:center; color:#0B3D91;">
+        🔐 User Login
+    </h2>
+
+    <p style="text-align:center; color:#666;">
+        Login to manage your EV charging bookings
+    </p>
+
+
+    {% if error %}
+        <div class="error-box">
+            {{ error }}
+        </div>
+    {% endif %}
+
+
+    {% if messages %}
+        {% for message in messages %}
+
+            <div style="
+                background:#e8f8ee;
+                color:#187a3d;
+                padding:15px;
+                border-radius:8px;
+                margin-bottom:20px;
+                text-align:center;
+                font-weight:bold;
+            ">
+                {{ message }}
+            </div>
+
+        {% endfor %}
+    {% endif %}
+
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+
+        <!-- USERNAME -->
+
+        <label>Username</label>
+
+        <input
+            type="text"
+            name="username"
+            placeholder="Enter your username"
+            required
+            autocomplete="username"
+        >
+
+
+        <!-- PASSWORD -->
+
+        <label>Password</label>
+
+        <div class="password-box">
+
+            <input
+                type="password"
+                id="login_password"
+                name="password"
+                placeholder="Enter your password"
+                required
+                autocomplete="current-password"
+            >
+
+            <button
+                type="button"
+                onclick="toggleLoginPassword()"
+                id="passwordToggle"
+                title="Show password"
+            >
+                👁️
+            </button>
+
+        </div>
+
+
+        <br><br>
+
+
+        <!-- LOGIN BUTTON -->
+
+        <button
+            type="submit"
+            class="btn"
+            style="width:100%;"
+        >
+            🔑 Login
+        </button>
+
+    </form>
+
+
+    <!-- REGISTER -->
+
+    <p style="
+        text-align:center;
+        margin-top:25px;
+    ">
+
+        Don't have an account?
+
+        <a
+            href="/register/"
+            style="
+                color:#0B3D91;
+                font-weight:bold;
+                text-decoration:none;
+            "
+        >
+            Create Account
+        </a>
+
+    </p>
+
+
+    <!-- ADMIN LOGIN -->
+
+    <div style="
+        margin-top:25px;
+        padding-top:20px;
+        border-top:1px solid #ddd;
+        text-align:center;
+    ">
+
+        <p style="color:#777;">
+            Are you an administrator?
+        </p>
+
+        <a
+            href="/admin-login/"
+            style="
+                color:#0B3D91;
+                font-weight:bold;
+                text-decoration:none;
+            "
+        >
+            🛠️ Administrator Login
+        </a>
+
+    </div>
+
+</div>
+
+
+<script>
+
+function toggleLoginPassword() {
+
+    const password =
+        document.getElementById("login_password");
+
+    const button =
+        document.getElementById("passwordToggle");
+
+
+    if (password.type === "password") {
+
+        password.type = "text";
+
+        button.innerHTML = "🙈";
+
+        button.title = "Hide password";
+
+    } else {
+
+        password.type = "password";
+
+        button.innerHTML = "👁️";
+
+        button.title = "Show password";
+
+    }
+
+}
+
+</script>
+
+{% endblock %}

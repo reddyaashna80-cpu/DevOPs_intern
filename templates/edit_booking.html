@@ -1,0 +1,645 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="card">
+
+    <h2 style="text-align:center; color:#0B3D91;">
+        ✏️ Edit Booking
+    </h2>
+
+    <p style="text-align:center; color:#666;">
+        Update your EV charging booking details
+    </p>
+
+
+    {% if error %}
+        <div class="error-box">
+            {{ error }}
+        </div>
+    {% endif %}
+
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+
+        <!-- VEHICLE TYPE -->
+
+        <label>Vehicle Type</label>
+
+        <select name="vehicle_type" id="vehicle_type" required>
+
+            <option value="">Select Vehicle</option>
+
+            <option value="Car"
+                {% if booking.vehicle_type == "Car" %}selected{% endif %}>
+                🚗 Car
+            </option>
+
+            <option value="Bike"
+                {% if booking.vehicle_type == "Bike" %}selected{% endif %}>
+                🏍️ Bike
+            </option>
+
+        </select>
+
+
+        <!-- VEHICLE NUMBER -->
+
+        <label>Vehicle Number</label>
+
+        <input
+            type="text"
+            name="vehicle_number"
+            value="{{ booking.vehicle_number }}"
+            placeholder="Example: TN74AB1234"
+            required
+        >
+
+
+        <!-- CHARGING TYPE -->
+
+        <label>Charging Type</label>
+
+        <select
+            name="charging_type"
+            id="charging_type"
+            required
+        >
+
+            <option value="Fast Charging"
+                {% if booking.charging_type == "Fast Charging" %}selected{% endif %}>
+                ⚡ Fast Charging — ₹15/kWh
+            </option>
+
+            <option value="Normal Charging"
+                {% if booking.charging_type == "Normal Charging" %}selected{% endif %}>
+                🔋 Normal Charging — ₹10/kWh
+            </option>
+
+        </select>
+
+
+        <!-- CABLE TYPE -->
+
+        <label>Charging Cable Type</label>
+
+        <select
+            name="cable_type"
+            required
+        >
+
+            <option value="CCS2"
+                {% if booking.cable_type == "CCS2" %}selected{% endif %}>
+                CCS2
+            </option>
+
+            <option value="Type 2 (AC)"
+                {% if booking.cable_type == "Type 2 (AC)" %}selected{% endif %}>
+                Type 2 (AC)
+            </option>
+
+            <option value="GB/T"
+                {% if booking.cable_type == "GB/T" %}selected{% endif %}>
+                GB/T
+            </option>
+
+            <option value="Two-Wheeler Charger"
+                {% if booking.cable_type == "Two-Wheeler Charger" %}selected{% endif %}>
+                Two-Wheeler Charger
+            </option>
+
+        </select>
+
+
+        <!-- BATTERY CAPACITY -->
+
+        <label>Battery Capacity</label>
+
+        <select
+            name="battery_capacity"
+            id="battery_capacity"
+            required
+        >
+
+            <option value="20"
+                {% if booking.battery_capacity == 20 %}selected{% endif %}>
+                20 kWh
+            </option>
+
+            <option value="30"
+                {% if booking.battery_capacity == 30 %}selected{% endif %}>
+                30 kWh
+            </option>
+
+            <option value="40"
+                {% if booking.battery_capacity == 40 %}selected{% endif %}>
+                40 kWh
+            </option>
+
+            <option value="50"
+                {% if booking.battery_capacity == 50 %}selected{% endif %}>
+                50 kWh
+            </option>
+
+            <option value="60"
+                {% if booking.battery_capacity == 60 %}selected{% endif %}>
+                60 kWh
+            </option>
+
+            <option value="80"
+                {% if booking.battery_capacity == 80 %}selected{% endif %}>
+                80 kWh
+            </option>
+
+        </select>
+
+
+        <!-- CHARGING PERCENTAGE -->
+
+        <label>Charging Percentage</label>
+
+        <select
+            name="charging_percentage"
+            id="charging_percentage"
+            required
+        >
+
+            <option value="10"
+                {% if booking.charging_percentage == 10 %}selected{% endif %}>
+                10%
+            </option>
+
+            <option value="20"
+                {% if booking.charging_percentage == 20 %}selected{% endif %}>
+                20%
+            </option>
+
+            <option value="30"
+                {% if booking.charging_percentage == 30 %}selected{% endif %}>
+                30%
+            </option>
+
+            <option value="40"
+                {% if booking.charging_percentage == 40 %}selected{% endif %}>
+                40%
+            </option>
+
+            <option value="50"
+                {% if booking.charging_percentage == 50 %}selected{% endif %}>
+                50%
+            </option>
+
+            <option value="60"
+                {% if booking.charging_percentage == 60 %}selected{% endif %}>
+                60%
+            </option>
+
+            <option value="70"
+                {% if booking.charging_percentage == 70 %}selected{% endif %}>
+                70%
+            </option>
+
+            <option value="80"
+                {% if booking.charging_percentage == 80 %}selected{% endif %}>
+                80%
+            </option>
+
+            <option value="90"
+                {% if booking.charging_percentage == 90 %}selected{% endif %}>
+                90%
+            </option>
+
+            <option value="100"
+                {% if booking.charging_percentage == 100 %}selected{% endif %}>
+                100%
+            </option>
+
+        </select>
+
+
+        <!-- CHARGING ESTIMATE -->
+
+        <div style="
+            background:#eef6ff;
+            padding:20px;
+            border-radius:12px;
+            margin-top:25px;
+            border:1px solid #c9ddf7;
+        ">
+
+            <h3 style="color:#0B3D91; margin-top:0;">
+                🔋 Updated Charging Estimate
+            </h3>
+
+            <p>
+                <strong>Energy Required:</strong>
+                <span id="energy_display">0.00</span> kWh
+            </p>
+
+            <p>
+                <strong>Price per Unit:</strong>
+                ₹<span id="price_display">0.00</span>
+            </p>
+
+            <p style="font-size:20px;">
+                <strong>Estimated Cost:</strong>
+                ₹<span id="cost_display">0.00</span>
+            </p>
+
+        </div>
+
+
+        <input
+            type="hidden"
+            name="energy_used"
+            id="energy_used"
+            value="{{ booking.energy_used }}"
+        >
+
+
+        <!-- STATION -->
+
+        <label>Charging Station</label>
+
+        <select
+            name="station"
+            id="station"
+            required
+        >
+
+            {% for station in stations %}
+
+            <option
+                value="{{ station.id }}"
+                data-location="{{ station.location }}"
+                data-car-slots="{{ station.car_slots }}"
+                data-bike-slots="{{ station.bike_slots }}"
+                {% if booking.station.id == station.id %}selected{% endif %}
+            >
+                {{ station.name }}
+            </option>
+
+            {% endfor %}
+
+        </select>
+
+
+        <!-- STATION INFO -->
+
+        <div
+            id="station_info"
+            style="
+                background:#f5f7fb;
+                padding:18px;
+                border-radius:10px;
+                margin-top:15px;
+            "
+        >
+
+            <p>
+                📍 <strong>Location:</strong>
+                <span id="station_location"></span>
+            </p>
+
+            <p>
+                🚗 <strong>Available Car Slots:</strong>
+                <span id="car_slots"></span>
+            </p>
+
+            <p>
+                🏍️ <strong>Available Bike Slots:</strong>
+                <span id="bike_slots"></span>
+            </p>
+
+            <a
+                id="map_link"
+                href="#"
+                target="_blank"
+                style="
+                    color:#0B3D91;
+                    font-weight:bold;
+                    text-decoration:none;
+                "
+            >
+                📍 View Location on Google Maps
+            </a>
+
+        </div>
+
+
+        <!-- DATE -->
+
+        <label>Booking Date</label>
+
+        <input
+            type="date"
+            name="booking_date"
+            id="booking_date"
+            value="{{ booking.booking_date|date:'Y-m-d' }}"
+            required
+        >
+
+
+        <!-- TIME -->
+
+        <label>Booking Time</label>
+
+        <select name="booking_time" required>
+
+            <option value="09:00 AM"
+                {% if booking.booking_time == "09:00 AM" %}selected{% endif %}>
+                09:00 AM
+            </option>
+
+            <option value="10:00 AM"
+                {% if booking.booking_time == "10:00 AM" %}selected{% endif %}>
+                10:00 AM
+            </option>
+
+            <option value="11:00 AM"
+                {% if booking.booking_time == "11:00 AM" %}selected{% endif %}>
+                11:00 AM
+            </option>
+
+            <option value="12:00 PM"
+                {% if booking.booking_time == "12:00 PM" %}selected{% endif %}>
+                12:00 PM
+            </option>
+
+            <option value="01:00 PM"
+                {% if booking.booking_time == "01:00 PM" %}selected{% endif %}>
+                01:00 PM
+            </option>
+
+            <option value="02:00 PM"
+                {% if booking.booking_time == "02:00 PM" %}selected{% endif %}>
+                02:00 PM
+            </option>
+
+            <option value="03:00 PM"
+                {% if booking.booking_time == "03:00 PM" %}selected{% endif %}>
+                03:00 PM
+            </option>
+
+            <option value="04:00 PM"
+                {% if booking.booking_time == "04:00 PM" %}selected{% endif %}>
+                04:00 PM
+            </option>
+
+            <option value="05:00 PM"
+                {% if booking.booking_time == "05:00 PM" %}selected{% endif %}>
+                05:00 PM
+            </option>
+
+            <option value="06:00 PM"
+                {% if booking.booking_time == "06:00 PM" %}selected{% endif %}>
+                06:00 PM
+            </option>
+
+            <option value="07:00 PM"
+                {% if booking.booking_time == "07:00 PM" %}selected{% endif %}>
+                07:00 PM
+            </option>
+
+        </select>
+
+
+        <br><br>
+
+
+        <!-- UPDATE -->
+
+        <button
+            type="submit"
+            class="btn"
+            style="width:100%;"
+        >
+            💾 Update Booking
+        </button>
+
+    </form>
+
+
+    <!-- BACK -->
+
+    <div style="
+        text-align:center;
+        margin-top:20px;
+    ">
+
+        <a
+            href="/dashboard/"
+            style="
+                color:#0B3D91;
+                font-weight:bold;
+                text-decoration:none;
+            "
+        >
+            ← Back to Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+
+<script>
+
+/* ========================= */
+/* DATE */
+/* ========================= */
+
+const bookingDate =
+    document.getElementById("booking_date");
+
+if (bookingDate) {
+
+    const today = new Date();
+
+    const year =
+        today.getFullYear();
+
+    const month =
+        String(today.getMonth() + 1)
+        .padStart(2, "0");
+
+    const day =
+        String(today.getDate())
+        .padStart(2, "0");
+
+    bookingDate.min =
+        year + "-" + month + "-" + day;
+}
+
+
+/* ========================= */
+/* CHARGING CALCULATION */
+/* ========================= */
+
+const chargingType =
+    document.getElementById("charging_type");
+
+const batteryCapacity =
+    document.getElementById("battery_capacity");
+
+const chargingPercentage =
+    document.getElementById("charging_percentage");
+
+const energyDisplay =
+    document.getElementById("energy_display");
+
+const priceDisplay =
+    document.getElementById("price_display");
+
+const costDisplay =
+    document.getElementById("cost_display");
+
+const energyUsed =
+    document.getElementById("energy_used");
+
+
+function calculateCharging() {
+
+    const battery =
+        parseFloat(batteryCapacity.value) || 0;
+
+    const percentage =
+        parseFloat(chargingPercentage.value) || 0;
+
+
+    let price = 0;
+
+
+    if (
+        chargingType.value ===
+        "Fast Charging"
+    ) {
+
+        price = 15;
+
+    } else if (
+        chargingType.value ===
+        "Normal Charging"
+    ) {
+
+        price = 10;
+
+    }
+
+
+    const energy =
+        battery * (percentage / 100);
+
+    const cost =
+        energy * price;
+
+
+    energyDisplay.innerText =
+        energy.toFixed(2);
+
+    priceDisplay.innerText =
+        price.toFixed(2);
+
+    costDisplay.innerText =
+        cost.toFixed(2);
+
+    energyUsed.value =
+        energy.toFixed(2);
+}
+
+
+chargingType.addEventListener(
+    "change",
+    calculateCharging
+);
+
+batteryCapacity.addEventListener(
+    "change",
+    calculateCharging
+);
+
+chargingPercentage.addEventListener(
+    "change",
+    calculateCharging
+);
+
+
+/* ========================= */
+/* STATION INFORMATION */
+/* ========================= */
+
+const station =
+    document.getElementById("station");
+
+const stationLocation =
+    document.getElementById("station_location");
+
+const carSlots =
+    document.getElementById("car_slots");
+
+const bikeSlots =
+    document.getElementById("bike_slots");
+
+const mapLink =
+    document.getElementById("map_link");
+
+
+function showStationInfo() {
+
+    const selected =
+        station.options[
+            station.selectedIndex
+        ];
+
+
+    if (!selected.value) {
+        return;
+    }
+
+
+    const location =
+        selected.dataset.location;
+
+    const cars =
+        selected.dataset.carSlots;
+
+    const bikes =
+        selected.dataset.bikeSlots;
+
+
+    stationLocation.innerText =
+        location;
+
+    carSlots.innerText =
+        cars;
+
+    bikeSlots.innerText =
+        bikes;
+
+
+    mapLink.href =
+        "https://www.google.com/maps/search/?api=1&query="
+        + encodeURIComponent(location);
+}
+
+
+station.addEventListener(
+    "change",
+    showStationInfo
+);
+
+
+/* ========================= */
+/* LOAD INITIAL VALUES */
+/* ========================= */
+
+calculateCharging();
+
+showStationInfo();
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,617 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1 style="color:#0B3D91;">
+    🛠️ Admin Dashboard
+</h1>
+
+<p style="color:#666;">
+    Manage bookings, payments, charging sessions and bills.
+</p>
+
+
+<!-- SUMMARY CARDS -->
+
+<div class="dashboard-cards">
+
+    <div class="dash-card">
+        <h2>📋</h2>
+        <h3>{{ total_bookings }}</h3>
+        <p>Total Bookings</p>
+    </div>
+
+    <div class="dash-card">
+        <h2>💰</h2>
+        <h3>₹{{ total_revenue }}</h3>
+        <p>Total Revenue</p>
+    </div>
+
+    <div class="dash-card">
+        <h2>⏳</h2>
+        <h3>{{ submitted_payments }}</h3>
+        <p>Payments to Verify</p>
+    </div>
+
+    <div class="dash-card">
+        <h2>🧾</h2>
+        <h3>{{ total_bills }}</h3>
+        <p>Bills Generated</p>
+    </div>
+
+</div>
+
+
+<!-- BOOKING FLOW -->
+
+<div style="
+    background:white;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 5px 15px rgba(0,0,0,.1);
+    margin-bottom:30px;
+">
+
+    <h2 style="color:#0B3D91;">
+        🔄 Admin Booking Flow
+    </h2>
+
+    <p style="font-size:18px;">
+        <strong>Booked</strong>
+        →
+        <strong>Payment Verification</strong>
+        →
+        <strong>Paid</strong>
+        →
+        <strong>Charging</strong>
+        →
+        <strong>Completed</strong>
+    </p>
+
+</div>
+
+
+<!-- BOOKINGS -->
+
+{% if bookings %}
+
+<div style="overflow-x:auto;">
+
+<table>
+
+    <tr>
+
+        <th>Booking ID</th>
+        <th>User</th>
+        <th>Vehicle</th>
+        <th>Vehicle No</th>
+        <th>Charging</th>
+        <th>Battery</th>
+        <th>Level</th>
+        <th>Energy</th>
+        <th>Amount</th>
+        <th>Payment</th>
+        <th>Transaction ID</th>
+        <th>Station</th>
+        <th>Date</th>
+        <th>Time</th>
+        <th>Status</th>
+        <th>E-Bill</th>
+        <th>Action</th>
+
+    </tr>
+
+
+    {% for booking in bookings %}
+
+    <tr>
+
+        <!-- BOOKING ID -->
+
+        <td>
+            <strong>
+                EV{{ booking.booking_id|stringformat:"06d" }}
+            </strong>
+        </td>
+
+
+        <!-- USER -->
+
+        <td>
+            {{ booking.username }}
+        </td>
+
+
+        <!-- VEHICLE -->
+
+        <td>
+
+            {% if booking.vehicle_type == "Car" %}
+                🚗 Car
+            {% else %}
+                🏍️ Bike
+            {% endif %}
+
+        </td>
+
+
+        <!-- VEHICLE NUMBER -->
+
+        <td>
+            {{ booking.vehicle_number }}
+        </td>
+
+
+        <!-- CHARGING TYPE -->
+
+        <td>
+            {{ booking.charging_type }}
+        </td>
+
+
+        <!-- BATTERY -->
+
+        <td>
+            {{ booking.battery_capacity }} kWh
+        </td>
+
+
+        <!-- CHARGING LEVEL -->
+
+        <td>
+            {{ booking.charging_percentage }}%
+        </td>
+
+
+        <!-- ENERGY -->
+
+        <td>
+            {{ booking.energy_used }} kWh
+        </td>
+
+
+        <!-- AMOUNT -->
+
+        <td>
+            <strong>
+                ₹{{ booking.total_amount }}
+            </strong>
+        </td>
+
+
+        <!-- PAYMENT STATUS -->
+
+        <td>
+
+            {% if booking.payment.status == "Paid" %}
+
+                <span style="
+                    background:#d4edda;
+                    color:#155724;
+                    padding:7px 12px;
+                    border-radius:20px;
+                    font-weight:bold;
+                ">
+                    ✅ Paid
+                </span>
+
+
+            {% elif booking.payment.status == "Submitted" %}
+
+                <span style="
+                    background:#fff3cd;
+                    color:#856404;
+                    padding:7px 12px;
+                    border-radius:20px;
+                    font-weight:bold;
+                ">
+                    ⏳ Submitted
+                </span>
+
+
+            {% elif booking.payment.status == "Rejected" %}
+
+                <span style="
+                    background:#f8d7da;
+                    color:#721c24;
+                    padding:7px 12px;
+                    border-radius:20px;
+                    font-weight:bold;
+                ">
+                    ❌ Rejected
+                </span>
+
+
+            {% else %}
+
+                <span style="
+                    background:#e2e3e5;
+                    color:#383d41;
+                    padding:7px 12px;
+                    border-radius:20px;
+                    font-weight:bold;
+                ">
+                    ⏰ Pending
+                </span>
+
+            {% endif %}
+
+        </td>
+
+
+        <!-- TRANSACTION ID -->
+
+        <td>
+
+            {% if booking.payment.transaction_id %}
+
+                {{ booking.payment.transaction_id }}
+
+            {% else %}
+
+                <span style="color:#999;">
+                    Not submitted
+                </span>
+
+            {% endif %}
+
+        </td>
+
+
+        <!-- STATION -->
+
+        <td>
+            {{ booking.station.name }}
+        </td>
+
+
+        <!-- DATE -->
+
+        <td>
+            {{ booking.booking_date }}
+        </td>
+
+
+        <!-- TIME -->
+
+        <td>
+            {{ booking.booking_time }}
+        </td>
+
+
+        <!-- BOOKING STATUS -->
+
+        <td>
+
+            {% if booking.status == "Completed" %}
+
+                <span style="
+                    background:#d4edda;
+                    color:#155724;
+                    padding:7px 12px;
+                    border-radius:20px;
+                    font-weight:bold;
+                ">
+                    ✅ Completed
+                </span>
+
+
+            {% elif booking.status == "Charging" %}
+
+                <span style="
+                    background:#cce5ff;
+                    color:#004085;
+                    padding:7px 12px;
+                    border-radius:20px;
+                    font-weight:bold;
+                ">
+                    ⚡ Charging
+                </span>
+
+
+            {% elif booking.status == "Cancelled" %}
+
+                <span style="
+                    background:#f8d7da;
+                    color:#721c24;
+                    padding:7px 12px;
+                    border-radius:20px;
+                    font-weight:bold;
+                ">
+                    ❌ Cancelled
+                </span>
+
+
+            {% else %}
+
+                <span style="
+                    background:#fff3cd;
+                    color:#856404;
+                    padding:7px 12px;
+                    border-radius:20px;
+                    font-weight:bold;
+                ">
+                    📋 Booked
+                </span>
+
+            {% endif %}
+
+        </td>
+
+
+        <!-- E-BILL -->
+
+        <td>
+
+            {% if booking.bill_file %}
+
+                <a href="{{ booking.bill_file.url }}"
+                   target="_blank"
+                   style="
+                       color:#0B3D91;
+                       font-weight:bold;
+                       text-decoration:none;
+                   ">
+                    🧾 View
+                </a>
+
+            {% else %}
+
+                {% if booking.payment.status == "Paid" %}
+
+                    <a href="/generate-bill/{{ booking.booking_id }}/"
+                       style="
+                           color:#0B3D91;
+                           font-weight:bold;
+                           text-decoration:none;
+                       ">
+                        📄 Generate
+                    </a>
+
+                {% else %}
+
+                    <span style="color:#999;">
+                        Not available
+                    </span>
+
+                {% endif %}
+
+            {% endif %}
+
+        </td>
+
+
+        <!-- ACTIONS -->
+
+        <td style="min-width:170px;">
+
+
+            <!-- PAYMENT VERIFICATION -->
+
+            {% if booking.payment.status == "Submitted" %}
+
+                <a href="/verify-payment/{{ booking.booking_id }}/"
+                   onclick="return confirm('Verify this payment?');"
+                   class="btn"
+                   style="
+                       padding:8px 12px;
+                       font-size:14px;
+                       display:inline-block;
+                       margin-bottom:6px;
+                   ">
+                    ✅ Verify Payment
+                </a>
+
+
+                <a href="/reject-payment/{{ booking.booking_id }}/"
+                   onclick="return confirm('Reject this payment?');"
+                   style="
+                       background:#dc3545;
+                       color:white;
+                       padding:8px 12px;
+                       border-radius:8px;
+                       text-decoration:none;
+                       display:inline-block;
+                       font-size:14px;
+                       margin-bottom:6px;
+                   ">
+                    ❌ Reject
+                </a>
+
+            {% endif %}
+
+
+            <!-- START CHARGING -->
+
+            {% if booking.status == "Booked" %}
+
+                {% if booking.payment.status == "Paid" %}
+
+                    <a href="/start-charging/{{ booking.booking_id }}/"
+                       onclick="return confirm('Start charging for this booking?');"
+                       class="btn"
+                       style="
+                           padding:8px 12px;
+                           font-size:14px;
+                           display:inline-block;
+                           margin-bottom:6px;
+                       ">
+                        ⚡ Start Charging
+                    </a>
+
+                {% else %}
+
+                    <span style="
+                        display:block;
+                        color:#856404;
+                        font-size:13px;
+                        margin-bottom:6px;
+                    ">
+                        ⏳ Payment required
+                    </span>
+
+                {% endif %}
+
+            {% endif %}
+
+
+            <!-- COMPLETE BOOKING -->
+
+            {% if booking.status == "Charging" %}
+
+                <a href="/complete-booking/{{ booking.booking_id }}/"
+                   onclick="return confirm('Mark this charging session as completed?');"
+                   class="btn"
+                   style="
+                       padding:8px 12px;
+                       font-size:14px;
+                       display:inline-block;
+                       margin-bottom:6px;
+                   ">
+                    ✅ Complete
+                </a>
+
+            {% endif %}
+
+
+            <!-- COMPLETED -->
+
+            {% if booking.status == "Completed" %}
+
+                <span style="
+                    display:block;
+                    color:#155724;
+                    font-weight:bold;
+                    margin-bottom:6px;
+                ">
+                    ✔ Session Completed
+                </span>
+
+            {% endif %}
+
+
+            <!-- CANCELLED -->
+
+            {% if booking.status == "Cancelled" %}
+
+                <span style="
+                    display:block;
+                    color:#721c24;
+                    font-weight:bold;
+                    margin-bottom:6px;
+                ">
+                    Booking Cancelled
+                </span>
+
+            {% endif %}
+
+
+            <!-- DELETE -->
+
+            <a href="/delete-booking/{{ booking.booking_id }}/"
+               onclick="return confirm('Delete this booking permanently?');"
+               style="
+                   background:#6c757d;
+                   color:white;
+                   padding:8px 12px;
+                   border-radius:8px;
+                   text-decoration:none;
+                   display:inline-block;
+                   font-size:14px;
+                   margin-top:5px;
+               ">
+                🗑️ Delete
+            </a>
+
+        </td>
+
+    </tr>
+
+    {% endfor %}
+
+</table>
+
+</div>
+
+
+{% else %}
+
+<div class="card">
+
+    <h2 style="text-align:center; color:#0B3D91;">
+        📭 No Bookings Found
+    </h2>
+
+    <p style="text-align:center; color:#666;">
+        There are currently no customer bookings.
+    </p>
+
+</div>
+
+{% endif %}
+
+
+<!-- ADMIN INFORMATION -->
+
+<div style="
+    background:white;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 5px 15px rgba(0,0,0,.1);
+    margin-top:35px;
+">
+
+    <h2 style="color:#0B3D91;">
+        ℹ️ Admin Actions
+    </h2>
+
+    <p>
+        <strong>💳 Payment Submitted:</strong>
+        Verify the transaction ID submitted by the customer.
+    </p>
+
+    <p>
+        <strong>❌ Payment Rejected:</strong>
+        The customer can submit payment again.
+    </p>
+
+    <p>
+        <strong>⚡ Start Charging:</strong>
+        Available only after payment is verified.
+    </p>
+
+    <p>
+        <strong>✅ Complete:</strong>
+        Mark the charging session as completed after charging.
+    </p>
+
+    <p>
+        <strong>🧾 E-Bill:</strong>
+        Generate the bill after successful payment.
+    </p>
+
+</div>
+
+
+<!-- LOGOUT -->
+
+<div style="
+    text-align:center;
+    margin-top:30px;
+">
+
+    <a href="/admin-logout/"
+       style="
+           background:#dc3545;
+           color:white;
+           padding:12px 25px;
+           border-radius:8px;
+           text-decoration:none;
+           font-weight:bold;
+       ">
+        🚪 Admin Logout
+    </a>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,415 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="card">
+
+    <h2 style="text-align:center; color:#0B3D91;">
+        ⚡ Create Account
+    </h2>
+
+    <p style="text-align:center; color:#666;">
+        Register for ARS EV Charging System
+    </p>
+
+
+    <!-- ERROR MESSAGE -->
+
+    {% if error %}
+        <div class="error-box">
+            {{ error }}
+        </div>
+    {% endif %}
+
+
+    <!-- SUCCESS MESSAGE -->
+
+    {% if success %}
+        <div style="
+            background:#e8f8ee;
+            color:#187a3d;
+            padding:15px;
+            border-radius:8px;
+            margin-bottom:20px;
+            font-weight:bold;
+            text-align:center;
+        ">
+            {{ success }}
+        </div>
+    {% endif %}
+
+
+    <!-- ============================= -->
+    <!-- STEP 1 : PERSONAL DETAILS -->
+    <!-- ============================= -->
+
+    {% if not otp_verified %}
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <input type="hidden"
+               name="action"
+               value="send_otp">
+
+
+        <!-- FULL NAME -->
+
+        <label>Full Name</label>
+
+        <input
+            type="text"
+            name="name"
+            value="{{ name }}"
+            placeholder="Enter your full name"
+            required
+        >
+
+
+        <!-- EMAIL -->
+
+        <label>Email</label>
+
+        <input
+            type="email"
+            name="email"
+            value="{{ email }}"
+            placeholder="Enter your email"
+            required
+        >
+
+
+        <!-- AADHAAR -->
+
+        <label>Aadhaar Number</label>
+
+        <input
+            type="text"
+            name="aadhaar"
+            value="{{ aadhaar }}"
+            placeholder="Enter 12-digit Aadhaar number"
+            maxlength="12"
+            inputmode="numeric"
+            required
+        >
+
+        <small style="
+            display:block;
+            margin-top:6px;
+            color:#777;
+        ">
+            Enter exactly 12 digits
+        </small>
+
+
+        <!-- PHONE -->
+
+        <label>Phone Number</label>
+
+        <input
+            type="text"
+            name="phone"
+            value="{{ phone }}"
+            placeholder="Enter 10-digit phone number"
+            maxlength="10"
+            inputmode="numeric"
+            required
+        >
+
+        <small style="
+            display:block;
+            margin-top:6px;
+            color:#777;
+        ">
+            Enter exactly 10 digits
+        </small>
+
+
+        <br><br>
+
+
+        <!-- SEND OTP -->
+
+        <button
+            type="submit"
+            class="btn"
+            style="width:100%;"
+        >
+            📱 Send OTP
+        </button>
+
+    </form>
+
+    {% endif %}
+
+
+
+    <!-- ============================= -->
+    <!-- STEP 2 : OTP VERIFICATION -->
+    <!-- ============================= -->
+
+    {% if otp_sent and not otp_verified %}
+
+        {% if otp_message %}
+
+        <div style="
+            background:#fff8d9;
+            color:#765c00;
+            padding:15px;
+            border-radius:8px;
+            margin-top:20px;
+            text-align:center;
+            border:1px solid #f0d96a;
+            font-weight:bold;
+        ">
+            {{ otp_message }}
+        </div>
+
+        {% endif %}
+
+
+        <form method="POST" style="margin-top:20px;">
+
+            {% csrf_token %}
+
+            <input
+                type="hidden"
+                name="action"
+                value="verify_otp"
+            >
+
+
+            <label>Enter OTP</label>
+
+            <input
+                type="text"
+                name="otp"
+                placeholder="Enter 6-digit OTP"
+                maxlength="6"
+                inputmode="numeric"
+                required
+            >
+
+
+            <br><br>
+
+
+            <button
+                type="submit"
+                class="btn"
+                style="width:100%;"
+            >
+                ✅ Verify OTP
+            </button>
+
+        </form>
+
+    {% endif %}
+
+
+
+    <!-- ============================= -->
+    <!-- STEP 3 : CREATE PASSWORD -->
+    <!-- ============================= -->
+
+    {% if otp_verified %}
+
+        <div style="
+            background:#e8f8ee;
+            color:#187a3d;
+            padding:15px;
+            border-radius:8px;
+            margin-top:20px;
+            text-align:center;
+            font-weight:bold;
+        ">
+            ✅ Phone number verified successfully!
+        </div>
+
+
+        <form method="POST" style="margin-top:20px;">
+
+            {% csrf_token %}
+
+            <input
+                type="hidden"
+                name="action"
+                value="create_account"
+            >
+
+
+            <!-- NAME -->
+
+            <label>Full Name</label>
+
+            <input
+                type="text"
+                value="{{ name }}"
+                readonly
+            >
+
+
+            <!-- EMAIL -->
+
+            <label>Email</label>
+
+            <input
+                type="email"
+                value="{{ email }}"
+                readonly
+            >
+
+
+            <!-- AADHAAR -->
+
+            <label>Aadhaar Number</label>
+
+            <input
+                type="text"
+                value="{{ aadhaar }}"
+                readonly
+            >
+
+
+            <!-- PHONE -->
+
+            <label>Phone Number</label>
+
+            <input
+                type="text"
+                value="{{ phone }}"
+                readonly
+            >
+
+
+            <!-- PASSWORD -->
+
+            <label>Create Password</label>
+
+            <div class="password-box">
+
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Create password"
+                    minlength="8"
+                    autocomplete="new-password"
+                    required
+                >
+
+                <button
+                    type="button"
+                    onclick="togglePassword('password', this)"
+                    title="Show password"
+                >
+                    👁️
+                </button>
+
+            </div>
+
+
+            <!-- CONFIRM PASSWORD -->
+
+            <label>Confirm Password</label>
+
+            <div class="password-box">
+
+                <input
+                    type="password"
+                    id="confirm_password"
+                    name="confirm_password"
+                    placeholder="Re-enter password"
+                    minlength="8"
+                    autocomplete="new-password"
+                    required
+                >
+
+                <button
+                    type="button"
+                    onclick="togglePassword('confirm_password', this)"
+                    title="Show password"
+                >
+                    👁️
+                </button>
+
+            </div>
+
+
+            <br><br>
+
+
+            <!-- CREATE ACCOUNT -->
+
+            <button
+                type="submit"
+                class="btn"
+                style="width:100%;"
+            >
+                🚀 Create Account
+            </button>
+
+        </form>
+
+    {% endif %}
+
+
+
+    <!-- LOGIN LINK -->
+
+    <p style="
+        text-align:center;
+        margin-top:25px;
+    ">
+
+        Already have an account?
+
+        <a
+            href="/login/"
+            style="
+                color:#0B3D91;
+                font-weight:bold;
+                text-decoration:none;
+            "
+        >
+            Login here
+        </a>
+
+    </p>
+
+</div>
+
+
+
+<!-- PASSWORD SHOW / HIDE -->
+
+<script>
+
+function togglePassword(inputId, button) {
+
+    const input = document.getElementById(inputId);
+
+    if (input.type === "password") {
+
+        input.type = "text";
+
+        button.innerHTML = "🙈";
+
+        button.title = "Hide password";
+
+    } else {
+
+        input.type = "password";
+
+        button.innerHTML = "👁️";
+
+        button.title = "Show password";
+
+    }
+
+}
+
+</script>
+
+{% endblock %}

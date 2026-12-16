@@ -1,0 +1,567 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+
+    /* Main Contact Page */
+    .contact-page {
+        max-width: 1100px;
+        margin: 0 auto;
+    }
+
+    .contact-header {
+        text-align: center;
+        margin-bottom: 35px;
+    }
+
+    .contact-header h1 {
+        color: #0B3D91;
+        font-size: 38px;
+        margin-bottom: 10px;
+    }
+
+    .contact-header p {
+        color: #666;
+        font-size: 18px;
+    }
+
+    /* Contact Information */
+    .contact-info {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .info-card {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        text-align: center;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        transition: 0.3s;
+    }
+
+    .info-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .info-icon {
+        font-size: 32px;
+        margin-bottom: 12px;
+    }
+
+    .info-card h3 {
+        color: #0B3D91;
+        margin: 8px 0;
+    }
+
+    .info-card p {
+        color: #555;
+        margin: 5px 0;
+    }
+
+    /* Main Feedback Area */
+    .feedback-section {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        margin-top: 30px;
+    }
+
+    .feedback-form,
+    .rating-summary {
+        background: white;
+        padding: 35px;
+        border-radius: 18px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    }
+
+    .feedback-form h2,
+    .rating-summary h2 {
+        color: #0B3D91;
+        margin-top: 0;
+    }
+
+    /* User */
+    .user-box {
+        background: #eef4ff;
+        padding: 12px 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        color: #0B3D91;
+        font-weight: bold;
+    }
+
+    /* Star Rating */
+    .star-rating {
+        display: flex;
+        flex-direction: row-reverse;
+        justify-content: flex-end;
+        gap: 5px;
+        margin: 15px 0 25px;
+    }
+
+    .star-rating input {
+        display: none;
+    }
+
+    .star-rating label {
+        font-size: 38px;
+        color: #ccc;
+        cursor: pointer;
+        transition: 0.2s;
+        margin: 0;
+    }
+
+    .star-rating label:hover,
+    .star-rating label:hover ~ label,
+    .star-rating input:checked ~ label {
+        color: #FFD700;
+    }
+
+    /* Feedback textarea */
+    .feedback-form textarea {
+        width: 100%;
+        min-height: 130px;
+        padding: 12px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        resize: vertical;
+        font-size: 16px;
+        font-family: Arial, sans-serif;
+        box-sizing: border-box;
+    }
+
+    .feedback-form textarea:focus {
+        outline: none;
+        border: 2px solid #0B3D91;
+        box-shadow: 0 0 8px rgba(11,61,145,.3);
+    }
+
+    .submit-btn {
+        margin-top: 20px;
+        width: 100%;
+    }
+
+    /* Error */
+    .error-message {
+        background: #ffe5e5;
+        color: #b30000;
+        padding: 12px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        font-weight: bold;
+    }
+
+    /* Rating Summary */
+    .average-rating {
+        text-align: center;
+        padding: 15px;
+    }
+
+    .average-number {
+        font-size: 55px;
+        font-weight: bold;
+        color: #0B3D91;
+    }
+
+    .average-stars {
+        color: #FFD700;
+        font-size: 30px;
+        letter-spacing: 3px;
+        margin: 8px 0;
+    }
+
+    .rating-count {
+        color: #666;
+        font-size: 16px;
+    }
+
+    /* Feedback List */
+    .reviews-section {
+        margin-top: 35px;
+    }
+
+    .reviews-section h2 {
+        text-align: center;
+        color: #0B3D91;
+        margin-bottom: 25px;
+    }
+
+    .review-card {
+        background: white;
+        padding: 22px;
+        border-radius: 14px;
+        margin-bottom: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.10);
+        border-left: 5px solid #0B3D91;
+    }
+
+    .review-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+    }
+
+    .review-user {
+        font-weight: bold;
+        color: #0B3D91;
+        font-size: 17px;
+    }
+
+    .review-stars {
+        color: #FFD700;
+        font-size: 20px;
+    }
+
+    .review-message {
+        color: #555;
+        line-height: 1.6;
+        margin: 8px 0;
+    }
+
+    .review-date {
+        color: #999;
+        font-size: 13px;
+    }
+
+    .no-reviews {
+        background: white;
+        padding: 30px;
+        text-align: center;
+        border-radius: 15px;
+        color: #777;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    }
+
+    /* Responsive */
+    @media (max-width: 800px) {
+
+        .contact-info {
+            grid-template-columns: 1fr;
+        }
+
+        .feedback-section {
+            grid-template-columns: 1fr;
+        }
+
+        .review-top {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 5px;
+        }
+    }
+
+</style>
+
+
+<div class="contact-page">
+
+    <!-- Header -->
+    <div class="contact-header">
+
+        <h1>📩 Contact Us</h1>
+
+        <p>
+            We'd love to hear from you!
+            Share your experience with ARS EV Charging System.
+        </p>
+
+    </div>
+
+
+    <!-- Contact Information -->
+
+    <div class="contact-info">
+
+        <div class="info-card">
+
+            <div class="info-icon">⚡</div>
+
+            <h3>ARS EV Charging System</h3>
+
+            <p>Smart & Easy EV Charging</p>
+
+        </div>
+
+
+        <div class="info-card">
+
+            <div class="info-icon">📞</div>
+
+            <h3>Phone</h3>
+
+            <p>+91 98765 43210</p>
+
+        </div>
+
+
+        <div class="info-card">
+
+            <div class="info-icon">📧</div>
+
+            <h3>Email</h3>
+
+            <p>support@arsevcharging.com</p>
+
+        </div>
+
+    </div>
+
+
+    <!-- Location -->
+
+    <div class="info-card" style="margin-bottom: 30px;">
+
+        <div class="info-icon">📍</div>
+
+        <h3>Our Location</h3>
+
+        <p>Kanyakumari, Tamil Nadu, India</p>
+
+    </div>
+
+
+    <!-- Feedback + Rating -->
+
+    <div class="feedback-section">
+
+
+        <!-- Feedback Form -->
+
+        <div class="feedback-form">
+
+            <h2>⭐ Rate Your Experience</h2>
+
+            <p style="color:#666;">
+                Your feedback helps us improve our EV charging service.
+            </p>
+
+
+            <!-- Logged in User -->
+
+            <div class="user-box">
+
+                👤 User:
+                {{ request.user.username }}
+
+            </div>
+
+
+            {% if error %}
+
+                <div class="error-message">
+                    {{ error }}
+                </div>
+
+            {% endif %}
+
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+
+                <label>
+                    How would you rate our service?
+                </label>
+
+
+                <!-- Star Rating -->
+
+                <div class="star-rating">
+
+                    <input
+                        type="radio"
+                        id="star5"
+                        name="rating"
+                        value="5"
+                        required
+                    >
+                    <label for="star5">★</label>
+
+
+                    <input
+                        type="radio"
+                        id="star4"
+                        name="rating"
+                        value="4"
+                    >
+                    <label for="star4">★</label>
+
+
+                    <input
+                        type="radio"
+                        id="star3"
+                        name="rating"
+                        value="3"
+                    >
+                    <label for="star3">★</label>
+
+
+                    <input
+                        type="radio"
+                        id="star2"
+                        name="rating"
+                        value="2"
+                    >
+                    <label for="star2">★</label>
+
+
+                    <input
+                        type="radio"
+                        id="star1"
+                        name="rating"
+                        value="1"
+                    >
+                    <label for="star1">★</label>
+
+                </div>
+
+
+                <!-- Feedback -->
+
+                <label for="message">
+                    Your Feedback
+                </label>
+
+                <textarea
+                    id="message"
+                    name="message"
+                    placeholder="Write your feedback here..."
+                    required
+                ></textarea>
+
+
+                <button
+                    type="submit"
+                    class="btn submit-btn"
+                >
+                    📤 Submit Feedback
+                </button>
+
+            </form>
+
+        </div>
+
+
+        <!-- Rating Summary -->
+
+        <div class="rating-summary">
+
+            <h2>⭐ Customer Rating</h2>
+
+            <div class="average-rating">
+
+                <div class="average-number">
+                    {{ average_rating }}
+                </div>
+
+                <div class="average-stars">
+
+                    {% if average_rating >= 1 %}★{% else %}☆{% endif %}
+                    {% if average_rating >= 2 %}★{% else %}☆{% endif %}
+                    {% if average_rating >= 3 %}★{% else %}☆{% endif %}
+                    {% if average_rating >= 4 %}★{% else %}☆{% endif %}
+                    {% if average_rating >= 5 %}★{% else %}☆{% endif %}
+
+                </div>
+
+                <div class="rating-count">
+
+                    Based on {{ total_ratings }} user review{{ total_ratings|pluralize }}
+
+                </div>
+
+            </div>
+
+            <hr style="border:0;border-top:1px solid #eee;margin:20px 0;">
+
+            <p style="text-align:center;color:#666;line-height:1.7;">
+
+                Thank you for choosing
+                <strong>ARS EV Charging System</strong>.
+                Your valuable feedback helps us provide
+                a better charging experience.
+
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- User Feedback -->
+
+    <div class="reviews-section">
+
+        <h2>💬 What Our Users Say</h2>
+
+
+        {% if feedbacks %}
+
+            {% for feedback in feedbacks %}
+
+                <div class="review-card">
+
+                    <div class="review-top">
+
+                        <div class="review-user">
+
+                            👤 {{ feedback.user.username }}
+
+                        </div>
+
+
+                        <div class="review-stars">
+
+                            {% if feedback.rating >= 1 %}★{% else %}☆{% endif %}
+                            {% if feedback.rating >= 2 %}★{% else %}☆{% endif %}
+                            {% if feedback.rating >= 3 %}★{% else %}☆{% endif %}
+                            {% if feedback.rating >= 4 %}★{% else %}☆{% endif %}
+                            {% if feedback.rating >= 5 %}★{% else %}☆{% endif %}
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="review-message">
+
+                        "{{ feedback.message }}"
+
+                    </div>
+
+
+                    <div class="review-date">
+
+                        {{ feedback.created_at|date:"d M Y, h:i A" }}
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="no-reviews">
+
+                ⭐ No reviews yet.
+
+                <br>
+
+                Be the first user to share your experience!
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}
